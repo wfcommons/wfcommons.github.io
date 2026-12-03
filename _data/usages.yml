@@ -5,6 +5,13 @@
   year: 2027
   link: https://doi.org/10.1016/j.sysarc.2026.104072
 
+- title: "Memory-Aware Scheduling of Large Task Graphs"
+  authors: I. Lamprou, P. Xanthopoulos, E. Filhol, Z. Zhang, D. Barthou, Y. Yuan, T. Su, D. Soudris
+  type: Preprint
+  book: arXiv
+  year: 2026
+  link: https://arxiv.org/abs/2611.36304
+
 - title: "Joint Task-Server Lookahead Scheduling for DAG Workflows in Heterogeneous Computing Power Networks"
   authors: L. Sun, W. Le, Z. Jia, Y. Shi, X. Huang, H. Zhao
   type: Journal
