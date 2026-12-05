@@ -1,9 +1,9 @@
-- title: "Q-HEPGA: A quantum-inspired amplitude-guided evolutionary framework for workflow scheduling in heterogeneous clouds"
-  authors: S. Razzaghzadeh, N. Khaledian, J. A. Oranj, A. Mirzaei 
+- title: "A phase-wise continuous-mixture Evolutionary Hyper-Heuristic for bi-objective heterogeneous DAG scheduling"
+  authors: L. Bendiaf, W. Bouazza, M. Chetto
   type: Journal
-  book: Journal of Systems Architecture
+  book: Future Generation Computer Systems
   year: 2027
-  link: https://doi.org/10.1016/j.sysarc.2026.104072
+  link: https://doi.org/10.1016/j.future.2026.108919
 
 - title: "Memory-Aware Scheduling of Large Task Graphs"
   authors: I. Lamprou, P. Xanthopoulos, E. Filhol, Z. Zhang, D. Barthou, Y. Yuan, T. Su, D. Soudris
