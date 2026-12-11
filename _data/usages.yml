@@ -5,6 +5,13 @@
   year: 2027
   link: https://doi.org/10.1016/j.future.2026.108919
 
+- title: "HeatFlow: A Non-Autoregressive Solution to the Cloud Workflow Scheduling Problem"
+  authors: V.A. Rajopantha, R. Nagia, A. Tantawi
+  type: Preprint
+  book: arXiv
+  year: 2026
+  link: https://arxiv.org/abs/2612.06748
+
 - title: "Memory-Aware Scheduling of Large Task Graphs"
   authors: I. Lamprou, P. Xanthopoulos, E. Filhol, Z. Zhang, D. Barthou, Y. Yuan, T. Su, D. Soudris
   type: Preprint
