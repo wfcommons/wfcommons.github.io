@@ -1,3 +1,10 @@
+- title: "ACMR and ACMR-Soft: Contention Aware QPSO Scheduling for Heterogeneous Multiprocessor Systems"
+  authors: D. Avhankar, S. Paul, P. Mudella
+  type: Preprint
+  book: ResearchSquare
+  year: 2026
+  link: https://doi.org/10.21203/rs.3.rs-11424312/v1
+
 - title: "A phase-wise continuous-mixture Evolutionary Hyper-Heuristic for bi-objective heterogeneous DAG scheduling"
   authors: L. Bendiaf, W. Bouazza, M. Chetto
   type: Journal
