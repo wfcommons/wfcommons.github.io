@@ -1,3 +1,10 @@
+- title: "A phase-wise continuous-mixture Evolutionary Hyper-Heuristic for bi-objective heterogeneous DAG scheduling"
+  authors: L. Bendiaf, W. Bouazza, M. Chetto
+  type: Journal
+  book: Future Generation Computer Systems
+  year: 2027
+  link: https://doi.org/10.1016/j.future.2026.108919
+
 - title: "ACMR and ACMR-Soft: Contention Aware QPSO Scheduling for Heterogeneous Multiprocessor Systems"
   authors: D. Avhankar, S. Paul, P. Mudella
   type: Preprint
@@ -5,12 +12,12 @@
   year: 2026
   link: https://doi.org/10.21203/rs.3.rs-11424312/v1
 
-- title: "A phase-wise continuous-mixture Evolutionary Hyper-Heuristic for bi-objective heterogeneous DAG scheduling"
-  authors: L. Bendiaf, W. Bouazza, M. Chetto
-  type: Journal
-  book: Future Generation Computer Systems
-  year: 2027
-  link: https://doi.org/10.1016/j.future.2026.108919
+- title: "Reducing Serverless Over-Provisioning with Fine-Grain Elastic Sub-Container Resource Partitioning"
+  authors: A. Earnest, D. Da Silva, C-C. Tsai
+  type: Workshop
+  book: "Mid4CC '26: Proceedings of the 4th ACM International Workshop on Middleware for the Computing Continuum"
+  year: 2026
+  link: https://dl.acm.org/doi/abs/10.1145/3861040.3862559
 
 - title: "HeatFlow: A Non-Autoregressive Solution to the Cloud Workflow Scheduling Problem"
   authors: V.A. Rajopantha, R. Nagia, A. Tantawi
