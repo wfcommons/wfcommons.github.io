@@ -1,42 +1,74 @@
-<div class="container">
-    <div class="footerGrid">
-        <div>
-            <a class="brand" href="/#top" aria-label="WfCommons Home">
-                <img src="/images/wfcommons-logo.png" alt="WfCommons" style="height: 2.4em;" />
-            </a>
-            <p class="small" style="margin-top:14px; max-width: 68ch;">
-                WfCommons is funded by the National Science Foundation (NSF) under grant number 2411154; and the Oak
-                Ridge Leadership Computing Facility at the Oak Ridge National Laboratory, supported by the Office of
-                Science of the U.S. Department of Energy (DOE) under Contract No. DE-AC05-00OR22725. Any opinions,
-                findings, and conclusions or recommendations expressed in this material are those of the author(s) and
-                do not necessarily reflect the views of NSF or DOE.
-            </p>
-            <div class="small" style="margin-top:10px">© 2020&ndash;{{ site.time | date: '%Y' }} WfCommons.
-                Contact: <a href="mailto:support@wfcommons.org">support@wfcommons.org</a></div>
+{%- if page.url == "/" -%}{%- assign home = "" -%}{%- else -%}{%- assign home = "/" -%}{%- endif -%}
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/images/wfcommons-logo.png" alt="WfCommons" width="2486" height="345" loading="lazy" />
+        <p>An open-source ecosystem of workflow execution instances, synthetic workflow generators, and benchmarks for scientific workflow research.</p>
+        <div class="footer-social">
+          <a class="icon-btn" href="{{ site.data.links.github }}" target="_blank" rel="noopener" aria-label="GitHub">{% include icon.html name="github" %}</a>
+          <a class="icon-btn" href="mailto:{{ site.data.links.email }}" aria-label="Email the team">{% include icon.html name="mail" %}</a>
+          <a class="icon-btn" href="{{ site.data.links.browser }}" target="_blank" rel="noopener" aria-label="WfInstances Browser">{% include icon.html name="search" %}</a>
         </div>
+      </div>
 
-        <div>
-            <div class="small" style="font-weight:700; color:var(--ink); margin-bottom:4px">Mainly developed by</div>
-            <div class="orgLogos">
-                <a href="https://www.ics.hawaii.edu" target="_blank" rel="noreferrer" aria-label="University of Hawaiʻi at Mānoa">
-                    <img src="/images/logo-uhm.png" alt="University of Hawaiʻi at Mānoa" />
-                </a>
-                <a href="https://www.olcf.ornl.gov/about-olcf/staff-sections/advanced-technologies/workflows-ecosystem-services/"
-                    target="_blank" rel="noreferrer" aria-label="Oak Ridge National Laboratory">
-                    <img src="/images/logo-ornl.png" alt="Oak Ridge National Laboratory" />
-                </a>
-                <a href="https://www.lmu.edu" target="_blank" rel="noreferrer" aria-label="Loyola Marymount University">
-                    <img src="/images/logo-lmu.png" alt="Loyola Marymount University" />
-                </a>
-            </div>
-            <div class="divider"></div>
-            <div class="footLinks">
-                <a href="https://docs.wfcommons.org/" target="_blank" rel="noreferrer">Documentation</a>
-                <a href="https://github.com/wfcommons/WfCommons" target="_blank" rel="noreferrer">WfCommons (Python package)</a>
-                <a href="https://github.com/wfcommons/WfInstances" target="_blank" rel="noreferrer">WfInstances (datasets)</a>
-                <a href="https://wfinstances.ics.hawaii.edu/" target="_blank" rel="noreferrer">WfInstances Browser</a>
-                <a href="https://github.com/wfcommons/WfFormat" target="_blank" rel="noreferrer">WfFormat (JSON schema)</a>
-            </div>
+      <div class="footer-col">
+        <h4>Components</h4>
+        <a href="{{ site.data.links.docs }}/introduction.html#json-format-label" target="_blank" rel="noopener">WfFormat</a>
+        <a href="{{ site.data.links.docs }}/analyzing_instances.html" target="_blank" rel="noopener">WfInstances</a>
+        <a href="{{ site.data.links.docs }}/generating_workflows_recipe.html" target="_blank" rel="noopener">WfChef</a>
+        <a href="{{ site.data.links.docs }}/generating_workflows.html" target="_blank" rel="noopener">WfGen</a>
+        <a href="{{ site.data.links.docs }}/generating_workflow_benchmarks.html" target="_blank" rel="noopener">WfBench</a>
+        <a href="{{ site.data.links.docs }}/introduction.html#the-components" target="_blank" rel="noopener">WfSim</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="{{ site.data.links.docs }}/" target="_blank" rel="noopener">Documentation</a>
+        <a href="{{ site.data.links.docs }}/quickstart_installation.html" target="_blank" rel="noopener">Quickstart</a>
+        <a href="{{ site.data.links.docs }}/user_api_reference.html" target="_blank" rel="noopener">API reference</a>
+        <a href="https://pypi.org/project/wfcommons/" target="_blank" rel="noopener">PyPI</a>
+        <a href="https://github.com/wfcommons/WfCommons/releases" target="_blank" rel="noopener">Release history</a>
+        <a href="https://github.com/wfcommons/WfInstances" target="_blank" rel="noopener">WfInstances repository</a>
+        <a href="https://github.com/wfcommons/WfFormat" target="_blank" rel="noopener">WfFormat schema</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Research</h4>
+        <a href="{{ home }}#cite">Cite WfCommons</a>
+        <a href="{{ home }}#impact">Publications using WfCommons</a>
+        <a href="{{ site.data.links.browser }}" target="_blank" rel="noopener">WfInstances Browser</a>
+        <a href="https://wrench-project.org" target="_blank" rel="noopener">WRENCH</a>
+        <a href="https://github.com/wfcommons/WfCommons/issues" target="_blank" rel="noopener">Issue tracker</a>
+      </div>
+
+      <div class="footer-col footer-col--wide">
+        <h4>Developed by</h4>
+        <div class="footer-logos">
+          <a href="https://www.ics.hawaii.edu" target="_blank" rel="noopener" title="University of Hawai&#699;i at Mānoa"><img src="/images/logo-uhm.png" alt="University of Hawai&#699;i at Mānoa" loading="lazy" /></a>
+          <a href="https://www.ornl.gov/data-and-ai-systems-section/" target="_blank" rel="noopener" title="Oak Ridge National Laboratory"><img src="/images/logo-ornl.png" alt="Oak Ridge National Laboratory" loading="lazy" /></a>
+          <a href="https://www.lmu.edu" target="_blank" rel="noopener" title="Loyola Marymount University"><img src="/images/logo-lmu.png" alt="Loyola Marymount University" loading="lazy" /></a>
         </div>
+        <p class="footer-note">Questions? <a href="mailto:{{ site.data.links.email }}">{{ site.data.links.email }}</a></p>
+      </div>
     </div>
-</div>
+
+    <div class="footer-funding">
+      <p>
+        <strong>Funding.</strong> WfCommons is funded by the U.S. National Science Foundation (NSF) under grant
+        <a href="https://www.nsf.gov/awardsearch/showAward?AWD_ID=2411154" target="_blank" rel="noopener">2411154</a>;
+        and the Oak Ridge Leadership Computing Facility at the Oak Ridge National Laboratory, supported by the Office of
+        Science of the U.S. Department of Energy (DOE) under Contract No. DE-AC05-00OR22725. Any opinions, findings, and
+        conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily
+        reflect the views of NSF or DOE.
+      </p>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2020&ndash;{{ site.time | date: '%Y' }} The WfCommons Team</span>
+      <span class="footer-bottom__sep" aria-hidden="true">·</span>
+      <span>Released under the <a href="https://www.gnu.org/licenses/lgpl-3.0.html" target="_blank" rel="noopener">LGPLv3</a> license</span>
+      <a class="to-top" href="#top" aria-label="Back to top">{% include icon.html name="chevron-up" %} Top</a>
+    </div>
+  </div>
+</footer>

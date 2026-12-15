@@ -3,449 +3,509 @@ layout: default
 permalink: /
 ---
 
-<!-- ================= WHY ================= -->
-<section id="why">
-    <div class="container">
-        <div class="sectionHead reveal">
-            <div>
-                <span class="kicker">Why WfCommons</span>
-                <h2>Workflow research needs data that reflects reality</h2>
-                <p>
-                    Heterogeneous nodes (CPU/GPU), data-intensive AI pipelines, and autonomous
-                    &ldquo;agentic&rdquo; control loops demand datasets and benchmarks that reflect how
-                    scientific workflows actually run.
-                </p>
-            </div>
+{%- assign num_traces = 0 -%}
+{%- assign num_apps = 0 -%}
+{%- for trace in site.data.traces -%}
+{%- assign num_traces = num_traces | plus: trace.traces -%}
+{%- assign num_apps = num_apps | plus: trace.applications -%}
+{%- endfor -%}
+{%- assign usage_count = site.data.usages | size -%}
+{%- assign journal_count = site.data.usages | where: "type", "Journal" | size -%}
+{%- assign conference_count = site.data.usages | where: "type", "Conference" | size -%}
+{%- assign workshop_count = site.data.usages | where: "type", "Workshop" | size -%}
+{%- assign proceedings_count = conference_count | plus: workshop_count -%}
+{%- assign years = site.data.usages | map: "year" | uniq | sort -%}
+{%- assign first_year = years | first -%}
+{%- assign last_year = years | last -%}
+{%- assign docs = site.data.links.docs -%}
+
+<!-- ══════════════════════════════════════════════════════ HERO -->
+<section class="hero">
+  <div class="hero__bg" aria-hidden="true"></div>
+  <img class="hero__mark" src="/images/wfcommons-mark.png" alt="" aria-hidden="true" />
+
+  <div class="shell">
+    <div class="hero__inner">
+      <div class="hero__copy" data-reveal>
+        <a class="hero-badge" href="{{ site.data.links.browser }}" target="_blank" rel="noopener">
+          <span class="hero-badge__tag">Try it</span>
+          <span>Search all {{ num_traces }} instances in the WfInstances Browser</span>
+          {% include icon.html name="arrow-right" %}
+        </a>
+
+        <h1>Build, test, and compare workflow systems on <span class="grad">realistic&nbsp;data.</span></h1>
+
+        <p class="hero__lede">
+          WfCommons is an open-source ecosystem of <strong>workflow execution instances</strong>,
+          <strong>synthetic workflow generators</strong>, and <strong>benchmark specifications</strong>
+          for research on scheduling, performance, resilience, and AI-driven workflow automation
+          across HPC and distributed platforms.
+        </p>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="#quickstart">
+            Get started {% include icon.html name="arrow-right" class="icon icon--nudge" %}
+          </a>
+          <a class="btn btn--glass btn--lg" href="#ecosystem">Explore the ecosystem</a>
         </div>
 
-        <div class="grid3">
-            <div class="card reveal">
-                <span class="iconChip teal" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 8h4M6 11h6"/></svg>
-                </span>
-                <h3>HPC + data at scale</h3>
-                <p>
-                    Study scheduling, throughput, and robustness for complex workflows with thousands of tasks and
-                    diverse I/O footprints — across clusters, clouds, and supercomputers.
-                </p>
-            </div>
-
-            <div class="card reveal">
-                <span class="iconChip indigo" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4c0 1.1-.45 2.1-1.17 2.83L16 10a6 6 0 1 1-8 0l1.17-1.17A4 4 0 0 1 12 2Z"/><circle cx="12" cy="16" r="2"/></svg>
-                </span>
-                <h3>AI-ready workflow data</h3>
-                <p>
-                    Build training and evaluation corpora for anomaly detection, runtime prediction, and
-                    resource-aware optimization by working from a consistent, validated schema.
-                </p>
-            </div>
-
-            <div class="card reveal">
-                <span class="iconChip violet" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5 10 15M17 7.5 14 15M7.5 6h9"/></svg>
-                </span>
-                <h3>Agentic workflows &amp; autonomy</h3>
-                <p>
-                    Test LLM/agent planners that adapt DAGs on the fly — replanning, retries, provenance-aware
-                    decisions — using realistic workflow &ldquo;digital twins&rdquo; derived from production traces.
-                </p>
-            </div>
+        <div class="install" aria-label="Install command">
+          <span class="install__cmd"><span class="c-p" aria-hidden="true">$</span><code id="installCmd">pip install wfcommons</code></span>
+          <button class="copy-btn" type="button" data-copy="#installCmd">{% include icon.html name="copy" %}<span data-copy-label>Copy</span></button>
         </div>
+
+        <div class="hero__fine">
+          <span>{% include icon.html name="check" %} Open source (LGPLv3)</span>
+          <span>{% include icon.html name="check" %} Python 3.11+</span>
+          <span>{% include icon.html name="check" %} Open data in WfFormat</span>
+        </div>
+      </div>
+
+      <!-- Illustrative life cycle: a real run becomes a recipe, a larger synthetic workflow, and a simulation -->
+      <div data-reveal data-delay="2">
+        <figure class="flow is-done" id="flow" aria-label="Illustration: a 12-task workflow execution is parsed, its repeated branch becomes a recipe, the recipe generates a 29-task synthetic workflow, and that workflow is simulated" style="margin:0">
+          <div class="flow__bar">
+            <div class="window__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="flow__title">workflow.json</span>
+            <span class="flow__live"><i></i><span data-flow-status>Complete</span></span>
+          </div>
+          <ol class="flow__steps" aria-hidden="true">
+            <li class="is-done" data-step="0"><b>Collect</b><span>WfInstances</span></li>
+            <li class="is-done" data-step="1"><b>Analyze</b><span>WfChef</span></li>
+            <li class="is-done" data-step="2"><b>Generate</b><span>WfGen</span></li>
+            <li class="is-done" data-step="3"><b>Simulate</b><span>WfSim</span></li>
+          </ol>
+          <div class="flow__canvas" aria-hidden="true">
+            {%- include hero-flow.svg -%}
+          </div>
+          <div class="flow__progress" aria-hidden="true"><i></i></div>
+          <div class="sim__hud">
+            <div class="sim__metric"><span>Tasks</span><b data-flow-tasks>29 / 29</b></div>
+            <div class="sim__metric"><span>Dependencies</span><b data-flow-deps>39</b></div>
+            <div class="sim__metric sim__metric--hot"><span>Simulated time</span><b data-flow-clock>04:12:36</b></div>
+          </div>
+        </figure>
+        <p class="sim__caption">Illustration: a real run becomes a recipe, then a larger synthetic workflow, then a simulation.</p>
+      </div>
     </div>
+
+    <div class="hero-stats" data-reveal>
+      <div class="hero-stat"><b><span data-count="{{ num_traces }}">{{ num_traces }}</span></b><span>curated workflow execution instances in WfFormat</span></div>
+      <div class="hero-stat"><b><span data-count="{{ num_apps }}">{{ num_apps }}</span></b><span>scientific applications across workflow systems</span></div>
+      <div class="hero-stat"><b><span data-count="{{ usage_count }}">{{ usage_count }}</span></b><span>research articles enabled by WfCommons</span></div>
+      <div class="hero-stat"><b><span data-count="6">6</span></b><span>interoperable tools, from schema to simulation</span></div>
+    </div>
+  </div>
 </section>
 
-<!-- ================= ECOSYSTEM ================= -->
-<section id="ecosystem" class="alt">
-    <div class="container">
-        <div class="sectionHead reveal">
-            <div>
-                <span class="kicker">Ecosystem</span>
-                <h2>Interoperable building blocks, from schema to simulation</h2>
-                <p>Each component is useful on its own — and stronger together, forming a complete pipeline from
-                    real executions to reproducible experiments.</p>
-            </div>
-            <a class="btn" href="https://docs.wfcommons.org/en/latest/introduction.html" target="_blank"
-                rel="noreferrer">Architecture docs →</a>
-        </div>
-
-        <div class="grid3">
-            <div class="card reveal">
-                <span class="stepTag">Describe</span>
-                <span class="iconChip blue" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></svg>
-                </span>
-                <h3>WfFormat — common schema</h3>
-                <p>
-                    A JSON specification for representing workflow execution instances and synthetic workflows,
-                    so tools and simulators consume data consistently.
-                </p>
-                <a class="more" href="https://github.com/wfcommons/WfFormat" target="_blank" rel="noreferrer">View schema →</a>
-            </div>
-
-            <div class="card reveal">
-                <span class="stepTag">Collect</span>
-                <span class="iconChip teal" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
-                </span>
-                <h3>WfInstances — open executions</h3>
-                <p>
-                    A curated collection of real workflow runs shared in WfFormat, ready to be analyzed,
-                    simulated, or used to derive generators and benchmarks.
-                </p>
-                <a class="more" href="https://wfinstances.ics.hawaii.edu/" target="_blank" rel="noreferrer">Browse instances →</a>
-            </div>
-
-            <div class="card reveal">
-                <span class="stepTag">Analyze</span>
-                <span class="iconChip amber" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg>
-                </span>
-                <h3>WfChef — automated recipes</h3>
-                <p>
-                    Analyzes real instances to discover recurring dependency patterns and statistical
-                    distributions, producing &ldquo;recipes&rdquo; that capture workflow structure and behavior.
-                </p>
-                <a class="more" href="https://docs.wfcommons.org/en/latest/generating_workflows_recipe.html" target="_blank" rel="noreferrer">How recipes work →</a>
-            </div>
-
-            <div class="card reveal">
-                <span class="stepTag">Generate</span>
-                <span class="iconChip violet" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg>
-                </span>
-                <h3>WfGen — synthetic workflows</h3>
-                <p>
-                    Generates realistic synthetic workflow instances from recipes — preserving structure,
-                    runtime, and I/O distributions at any scale.
-                </p>
-                <a class="more" href="https://docs.wfcommons.org/en/latest/generating_workflows.html" target="_blank" rel="noreferrer">Generate workflows →</a>
-            </div>
-
-            <div class="card reveal">
-                <span class="stepTag">Benchmark</span>
-                <span class="iconChip rose" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 1 8-8"/><path d="m12 12 4-2.5"/><path d="M16 16h6M19 13v6"/></svg>
-                </span>
-                <h3>WfBench — executable benchmarks</h3>
-                <p>
-                    Produces benchmark specifications with configurable CPU, memory, and I/O pressure for
-                    repeatable workflow experiments and fair comparisons.
-                </p>
-                <a class="more" href="https://docs.wfcommons.org/en/latest/generating_workflow_benchmarks.html" target="_blank" rel="noreferrer">Build benchmarks →</a>
-            </div>
-
-            <div class="card reveal">
-                <span class="stepTag">Simulate</span>
-                <span class="iconChip indigo" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-                </span>
-                <h3>WfSim — simulation-ready</h3>
-                <p>
-                    Use real and synthetic instances directly in simulation frameworks that support WfFormat,
-                    such as WRENCH-based simulators.
-                </p>
-                <a class="more" href="https://docs.wfcommons.org/en/latest/introduction.html" target="_blank" rel="noreferrer">Simulation support →</a>
-            </div>
-        </div>
+<!-- ══════════════════════════════════════════════════════ TRUST -->
+<section class="trust" aria-label="Developed at">
+  <div class="shell trust__inner">
+    <div class="trust__group">
+      <span class="trust__label">Developed at</span>
+      <div class="trust__logos">
+        <a href="https://www.ics.hawaii.edu" target="_blank" rel="noopener" title="University of Hawai&#699;i at Mānoa">
+          <img src="/images/logo-uhm.png" alt="University of Hawai&#699;i at Mānoa" loading="lazy" /></a>
+        <a href="https://www.ornl.gov/data-and-ai-systems-section/" target="_blank" rel="noopener" title="Oak Ridge National Laboratory">
+          <img src="/images/logo-ornl.png" alt="Oak Ridge National Laboratory" loading="lazy" /></a>
+        <a href="https://www.lmu.edu" target="_blank" rel="noopener" title="Loyola Marymount University">
+          <img src="/images/logo-lmu.png" alt="Loyola Marymount University" loading="lazy" /></a>
+      </div>
     </div>
+  </div>
 </section>
 
-<!-- ================= QUICK START ================= -->
-<section id="quickstart">
-    <div class="container">
-        <div class="quickGrid">
-            <div class="reveal">
-                <span class="kicker">Quick start</span>
-                <h2 style="margin: 0 0 10px; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.025em; font-weight: 800;">
-                    From zero to a realistic workflow in five lines</h2>
-                <p style="color: var(--muted); font-size: 16.5px; margin: 0;">
-                    The <strong style="color: var(--ink-2)">WfCommons Python package</strong> bundles the whole
-                    toolchain — instance analysis, recipes, generators, and benchmarks — behind one clean API.
-                </p>
-                <ul class="checkList">
-                    <li><code style="font-size:13.5px">pip install wfcommons</code> — Python 3.9+, cross-platform</li>
-                    <li>Analyze real execution instances in WfFormat</li>
-                    <li>Generate realistic synthetic workflows at any scale</li>
-                    <li>Produce executable benchmarks and simulator inputs</li>
-                </ul>
-                <div class="heroActions" style="margin-top: 22px;">
-                    <a class="btn primary" href="https://docs.wfcommons.org/en/latest/quickstart.html" target="_blank"
-                        rel="noreferrer">Read the quickstart</a>
-                    <a class="btn" href="https://github.com/wfcommons/WfCommons" target="_blank"
-                        rel="noreferrer">Source on GitHub</a>
-                </div>
-            </div>
-
-            <div class="codeCard reveal">
-                <div class="codeHead">
-                    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span>generate_workflow.py</span>
-                    <button class="copyBtn" data-copy-target="#quickstartCode">Copy</button>
-                </div>
-                <pre><code id="quickstartCode"><span class="kw">from</span> wfcommons <span class="kw">import</span> BlastRecipe
-<span class="kw">from</span> wfcommons.wfgen <span class="kw">import</span> WorkflowGenerator
-
-<span class="com"># Create a recipe modeled on real BLAST executions</span>
-recipe = BlastRecipe.<span class="fn">from_num_tasks</span>(<span class="num">500</span>)
-
-<span class="com"># Generate a realistic synthetic workflow (~500 tasks)</span>
-generator = <span class="fn">WorkflowGenerator</span>(recipe)
-workflow = generator.<span class="fn">build_workflow</span>()
-
-<span class="com"># Save it in WfFormat — ready for analysis or simulation</span>
-workflow.<span class="fn">write_json</span>(<span class="str">'blast-workflow-500.json'</span>)</code></pre>
-            </div>
-        </div>
+<!-- ══════════════════════════════════════════════════════ WHY -->
+<section class="section" id="why">
+  <div class="shell">
+    <div class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">Why WfCommons</p>
+      <h2>Workflow research needs data that <span class="grad">reflects&nbsp;reality.</span></h2>
+      <p class="lede">Heterogeneous nodes (CPU/GPU), data-intensive AI pipelines, and autonomous
+        &ldquo;agentic&rdquo; control loops demand datasets and benchmarks that reflect how
+        scientific workflows actually run.</p>
     </div>
+
+    <div class="pillars">
+      <article class="pillar pillar--teal" data-reveal>
+        <span class="pillar__icon">{% include icon.html name="server" %}</span>
+        <h3>HPC + data at scale</h3>
+        <p>Study scheduling, throughput, and robustness for complex workflows with thousands of tasks
+          and diverse I/O footprints, across clusters, clouds, and supercomputers.</p>
+      </article>
+      <article class="pillar pillar--blue" data-reveal data-delay="1">
+        <span class="pillar__icon">{% include icon.html name="sparkle" %}</span>
+        <h3>AI-ready workflow data</h3>
+        <p>Build training and evaluation corpora for anomaly detection, runtime prediction, and
+          resource-aware optimization by working from a consistent, validated schema.</p>
+      </article>
+      <article class="pillar pillar--violet" data-reveal data-delay="2">
+        <span class="pillar__icon">{% include icon.html name="dag" %}</span>
+        <h3>Agentic workflows &amp; autonomy</h3>
+        <p>Test LLM/agent planners that adapt DAGs on the fly (replanning, retries, provenance-aware
+          decisions) using realistic workflow &ldquo;digital twins&rdquo; derived from production traces.</p>
+      </article>
+    </div>
+  </div>
 </section>
 
-<!-- ================= DATASETS ================= -->
-{% assign num_traces = 0 %}
-{% assign num_apps = 0 %}
-{% for trace in site.data.traces %}
-{% assign num_traces = num_traces | plus: trace.traces %}
-{% assign num_apps = num_apps | plus: trace.applications %}
-{% endfor %}
-<section id="datasets" class="alt">
-    <div class="container">
-        <div class="sectionHead reveal">
-            <div>
-                <span class="kicker">Datasets</span>
-                <h2>{{ num_traces }}+ open workflow execution instances</h2>
-                <p>
-                    Production workflow executions collected from multiple workflow management systems,
-                    curated and shared in WfFormat.
-                </p>
-            </div>
-            <a class="btn" href="/instances">About WfInstances →</a>
-        </div>
-
-        <div class="reveal">
-            {% include browser-feature.html %}
-        </div>
-
-        <h3 style="margin: 0 0 16px; font-size: 18px; font-weight: 700;">Instance repositories</h3>
-        {% include instance-repos.html reveal=true %}
-
-        <div class="divider" style="margin: 34px 0 26px;"></div>
-
-        <div class="dataRow reveal">
-            <div>
-                <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 700;">Run them in simulation</h3>
-                <p style="margin: 0; color: var(--muted); font-size: 15px; max-width: 60ch;">
-                    WfFormat instances plug directly into simulation frameworks — evaluate schedulers and
-                    systems without burning compute hours.
-                </p>
-            </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                {% for simulator in site.data.simulators %}
-                <a class="btn" href="{{ simulator.website }}" target="_blank" rel="noreferrer">{{ simulator.name }}</a>
-                {% endfor %}
-            </div>
-        </div>
+<!-- ══════════════════════════════════════════════════════ ECOSYSTEM -->
+<section class="section section--panel" id="ecosystem">
+  <div class="shell">
+    <div class="section-head section-head--split" data-reveal>
+      <div>
+        <p class="eyebrow">Ecosystem</p>
+        <h2>Interoperable building blocks, from schema to simulation</h2>
+      </div>
+      <div>
+        <p class="lede">Each component is useful on its own, and stronger together: a complete pipeline
+          from real executions to reproducible experiments.</p>
+        <a class="link-arrow" href="{{ docs }}/introduction.html" target="_blank" rel="noopener">Architecture docs {% include icon.html name="arrow-right" %}</a>
+      </div>
     </div>
+
+    <div class="features" data-reveal>
+      <article class="feature">
+        <div class="feature__top">
+          <span class="feature__icon">{% include icon.html name="braces" %}</span>
+          <span class="feature__step"><b>01</b> · Describe</span>
+        </div>
+        <h3>WfFormat <span>· common schema</span></h3>
+        <p>A JSON specification for representing workflow execution instances and synthetic workflows,
+          so tools and simulators consume data consistently.</p>
+        <a class="link-arrow" href="{{ docs }}/introduction.html#json-format-label" target="_blank" rel="noopener">Format specification {% include icon.html name="arrow-right" %}</a>
+      </article>
+      <article class="feature">
+        <div class="feature__top">
+          <span class="feature__icon">{% include icon.html name="database" %}</span>
+          <span class="feature__step"><b>02</b> · Collect</span>
+        </div>
+        <h3>WfInstances <span>· open executions</span></h3>
+        <p>A curated collection of real workflow runs shared in WfFormat, ready to be analyzed,
+          simulated, or used to derive generators and benchmarks.</p>
+        <a class="link-arrow" href="{{ docs }}/analyzing_instances.html" target="_blank" rel="noopener">Parse &amp; analyze instances {% include icon.html name="arrow-right" %}</a>
+      </article>
+      <article class="feature">
+        <div class="feature__top">
+          <span class="feature__icon">{% include icon.html name="search" %}</span>
+          <span class="feature__step"><b>03</b> · Analyze</span>
+        </div>
+        <h3>WfChef <span>· automated recipes</span></h3>
+        <p>Analyzes real instances to discover recurring dependency patterns and statistical
+          distributions, producing &ldquo;recipes&rdquo; that capture workflow structure and behavior.</p>
+        <a class="link-arrow" href="{{ docs }}/generating_workflows_recipe.html" target="_blank" rel="noopener">Build a recipe {% include icon.html name="arrow-right" %}</a>
+      </article>
+      <article class="feature">
+        <div class="feature__top">
+          <span class="feature__icon">{% include icon.html name="layers" %}</span>
+          <span class="feature__step"><b>04</b> · Generate</span>
+        </div>
+        <h3>WfGen <span>· synthetic workflows</span></h3>
+        <p>Generates realistic synthetic workflow instances from recipes, preserving structure,
+          runtime, and I/O distributions at any scale.</p>
+        <a class="link-arrow" href="{{ docs }}/generating_workflows.html" target="_blank" rel="noopener">Generate workflows {% include icon.html name="arrow-right" %}</a>
+      </article>
+      <article class="feature">
+        <div class="feature__top">
+          <span class="feature__icon">{% include icon.html name="gauge" %}</span>
+          <span class="feature__step"><b>05</b> · Benchmark</span>
+        </div>
+        <h3>WfBench <span>· executable benchmarks</span></h3>
+        <p>Produces benchmark specifications with configurable CPU, memory, and I/O pressure for
+          repeatable workflow experiments and fair comparisons.</p>
+        <a class="link-arrow" href="{{ docs }}/generating_workflow_benchmarks.html" target="_blank" rel="noopener">Build benchmarks {% include icon.html name="arrow-right" %}</a>
+      </article>
+      <article class="feature">
+        <div class="feature__top">
+          <span class="feature__icon">{% include icon.html name="play" %}</span>
+          <span class="feature__step"><b>06</b> · Simulate</span>
+        </div>
+        <h3>WfSim <span>· simulation-ready</span></h3>
+        <p>Use real and synthetic instances directly in simulation frameworks that support WfFormat,
+          such as WRENCH-based simulators.</p>
+        <a class="link-arrow" href="{{ docs }}/introduction.html#the-components" target="_blank" rel="noopener">Simulation support {% include icon.html name="arrow-right" %}</a>
+      </article>
+    </div>
+
+    <div class="arch split">
+      <div data-reveal>
+        <p class="eyebrow">How it fits together</p>
+        <h3>From workflow runs to reusable benchmarks</h3>
+        <p class="lede" style="margin-top:.9rem">Execution logs become WfFormat instances in WfInstances. WfChef turns
+          instances into recipes; WfGen and WfBench turn recipes into synthetic workflows and runnable
+          benchmarks; simulators consume all of them.</p>
+        <ul class="checks">
+          <li>{% include icon.html name="check" %}<span>One format from logs to simulators</span></li>
+          <li>{% include icon.html name="check" %}<span>Every artifact is reusable and shareable</span></li>
+          <li>{% include icon.html name="check" %}<span>Real and synthetic instances are interchangeable</span></li>
+        </ul>
+        <p style="margin-top:1.6rem"><a class="link-arrow" href="{{ docs }}/introduction.html" target="_blank" rel="noopener">Read the overview {% include icon.html name="arrow-right" %}</a></p>
+      </div>
+      <figure class="arch__figure" data-reveal data-delay="1" aria-label="WfCommons concept diagram: from workflow runs to reusable benchmarks">
+        {% include wfcommons-concept-modern.svg %}
+      </figure>
+    </div>
+  </div>
 </section>
 
-<!-- ================= IMPACT ================= -->
-{% assign total_usage = site.data.usages | size %}
-<section id="impact">
-    <div class="container">
-        <div class="sectionHead reveal">
-            <div>
-                <span class="kicker">Impact</span>
-                <h2>Research enabled by WfCommons</h2>
-                <p>
-                    WfCommons has enabled research published in <strong>{{ total_usage }} articles</strong> —
-                    by our own team and by researchers across the workflows community.
-                </p>
-            </div>
+<!-- ══════════════════════════════════════════════════════ QUICK START -->
+<section class="section" id="quickstart">
+  <div class="shell">
+    <div class="split">
+      <div data-reveal>
+        <p class="eyebrow">Quick start</p>
+        <h2>From zero to a realistic workflow in a few lines</h2>
+        <p class="lede" style="margin-top:1.1rem">The <strong>WfCommons Python package</strong> bundles the whole
+          toolchain (instance analysis, recipes, generators, and benchmarks) behind one API.</p>
+        <ul class="checks">
+          <li>{% include icon.html name="check" %}<span><code>pip install wfcommons</code>: Python 3.11+, Linux and macOS</span></li>
+          <li>{% include icon.html name="check" %}<span>Analyze real execution instances in WfFormat</span></li>
+          <li>{% include icon.html name="check" %}<span>Generate realistic synthetic workflows at any scale</span></li>
+          <li>{% include icon.html name="check" %}<span>Produce executable benchmarks and simulator inputs</span></li>
+        </ul>
+        <div class="hero__actions" style="margin-top:2rem">
+          <a class="btn btn--primary" href="{{ docs }}/quickstart_installation.html" target="_blank" rel="noopener">
+            Read the quickstart {% include icon.html name="arrow-right" class="icon icon--nudge" %}</a>
+          <a class="btn btn--ghost" href="{{ site.data.links.github }}" target="_blank" rel="noopener">
+            {% include icon.html name="github" %} Source on GitHub</a>
         </div>
-
-        <div class="impactGrid">
-            <div class="chartCard reveal">
-                <p class="chartTitle">Research outcomes per year</p>
-                <p class="chartSub">{{ total_usage }} articles, stacked by publication type</p>
-                <div style="position: relative; flex: 1; min-height: 340px;">
-                    <canvas id="usageChart" aria-label="Stacked bar chart of research outcomes per year by publication type"></canvas>
-                </div>
-            </div>
-
-            <div class="pubScroller reveal" aria-label="Publications using WfCommons">
-                {% assign usages = site.data.usages | sort: "year" | reverse %}
-                {% for n in usages %}
-                <div class="pubItem">
-                    <span class="pubBadge"><span class="typeDot {{ n.type | slugify }}"></span>{{ n.type }} · {{ n.year }}</span>
-                    <div><a href="{{ n.link }}" target="_blank" rel="noreferrer">{{ n.title }}</a></div>
-                    <div class="pubMeta">{{ n.authors }} — {{ n.book }}</div>
-                </div>
-                {% endfor %}
-            </div>
+        <div class="badges">
+          <a href="https://badge.fury.io/py/wfcommons" target="_blank" rel="noopener"><img src="https://badge.fury.io/py/wfcommons.svg" alt="PyPI version" loading="lazy" /></a>
+          <a href="https://pepy.tech/project/wfcommons" target="_blank" rel="noopener"><img src="https://static.pepy.tech/personalized-badge/wfcommons?period=total&amp;units=international_system&amp;left_color=grey&amp;right_color=blue&amp;left_text=Downloads" alt="Downloads" loading="lazy" /></a>
+          <a href="https://github.com/wfcommons/wfcommons/blob/master/LICENSE" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/License-LGPL%20v3-blue.svg" alt="License: LGPL v3" loading="lazy" /></a>
         </div>
+      </div>
+
+      <div class="window" data-tabs data-reveal data-delay="1">
+        <div class="window__bar">
+          <div class="window__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="window__tabs" role="tablist" aria-label="Example">
+            <button class="window__tab is-active" type="button" role="tab" aria-selected="true" data-tab="gen">Generate</button>
+            <button class="window__tab" type="button" role="tab" aria-selected="false" data-tab="bench">Benchmark</button>
+          </div>
+          <button class="copy-btn" type="button" data-copy="active">{% include icon.html name="copy" %}<span data-copy-label>Copy</span></button>
+        </div>
+        <div class="window__body">
+          <div class="window__pane is-active" data-pane="gen" role="tabpanel">
+<pre><code><span class="c-key">import</span> pathlib
+<span class="c-key">from</span> wfcommons.wfchef.recipes <span class="c-key">import</span> <span class="c-type">SeismologyRecipe</span>
+<span class="c-key">from</span> wfcommons <span class="c-key">import</span> <span class="c-type">WorkflowGenerator</span>
+
+<span class="c-com"># A realistic 250-task workflow from a bundled recipe</span>
+generator = <span class="c-fn">WorkflowGenerator</span>(<span class="c-type">SeismologyRecipe</span>.<span class="c-fn">from_num_tasks</span>(<span class="c-num">250</span>))
+workflow = generator.<span class="c-fn">build_workflow</span>()
+
+<span class="c-com"># Saved in WfFormat, ready for any tool or simulator</span>
+workflow.<span class="c-fn">write_json</span>(pathlib.<span class="c-fn">Path</span>(<span class="c-str">"seismology-workflow.json"</span>))</code></pre>
+          </div>
+          <div class="window__pane" data-pane="bench" role="tabpanel">
+<pre><code><span class="c-key">import</span> pathlib
+<span class="c-key">from</span> wfcommons <span class="c-key">import</span> <span class="c-type">BlastRecipe</span>
+<span class="c-key">from</span> wfcommons.wfbench <span class="c-key">import</span> <span class="c-type">WorkflowBenchmark</span>, <span class="c-type">BashTranslator</span>
+
+<span class="c-com"># A runnable benchmark with controlled CPU and I/O behavior</span>
+benchmark = <span class="c-fn">WorkflowBenchmark</span>(recipe=<span class="c-type">BlastRecipe</span>, num_tasks=<span class="c-num">50</span>)
+benchmark.<span class="c-fn">create_benchmark</span>(pathlib.<span class="c-fn">Path</span>(<span class="c-str">"/tmp/"</span>), cpu_work=<span class="c-num">100</span>, data=<span class="c-num">10</span>, percent_cpu=<span class="c-num">0.6</span>)
+
+<span class="c-com"># Translated for the workflow system of your choice</span>
+translator = <span class="c-fn">BashTranslator</span>(benchmark.workflow)
+translator.<span class="c-fn">translate</span>(output_folder=pathlib.<span class="c-fn">Path</span>(<span class="c-str">"./bash-wf/"</span>))</code></pre>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </section>
 
-<!-- ================= CITE ================= -->
-<section id="cite" class="alt">
-    <div class="container">
-        <div class="sectionHead reveal">
-            <div>
-                <span class="kicker">Cite</span>
-                <h2>Cite WfCommons</h2>
-                <p>Use these references in papers, reports, and benchmark artifacts.</p>
-            </div>
-        </div>
+<!-- ══════════════════════════════════════════════════════ DATASETS -->
+<section class="section section--panel" id="datasets">
+  <div class="shell">
+    <div class="section-head section-head--split" data-reveal>
+      <div>
+        <p class="eyebrow">Datasets</p>
+        <h2>{{ num_traces }} open workflow execution instances</h2>
+      </div>
+      <div>
+        <p class="lede">Production workflow executions collected from multiple workflow management systems,
+          curated and shared in WfFormat.</p>
+      </div>
+    </div>
 
-        <div class="grid2">
-            <div class="card citeCard reveal">
-                <h3>Primary paper</h3>
-                <p class="small" style="margin-top: 4px;">Future Generation Computer Systems (FGCS), 2022.</p>
-                <pre><code id="bibtexBlock">@article{WfCommons,
+    {% include browser-feature.html reveal=true %}
+
+    <div class="datastrip" data-reveal>
+      <div class="datastrip__stats">
+        <div><b>{{ num_traces }}</b><span>execution instances</span></div>
+        <div><b>{{ num_apps }}</b><span>applications</span></div>
+        <div><b>{{ site.data.traces | size }}</b><span>collections</span></div>
+      </div>
+      <p>Organized by workflow system. Each application has executions on different platforms and a
+        README that describes its structure.</p>
+      <a class="btn btn--ghost" href="https://github.com/wfcommons/WfInstances" target="_blank" rel="noopener">{% include icon.html name="github" %} WfInstances on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ IMPACT -->
+<section class="section" id="impact">
+  <div class="shell">
+    <div class="section-head section-head--split" data-reveal>
+      <div>
+        <p class="eyebrow">Impact</p>
+        <h2>{{ usage_count }} published results, <span class="grad">and counting</span></h2>
+      </div>
+      <p class="lede">Since {{ first_year }}, WfCommons has enabled journal articles, conference papers,
+        and theses, by our own team and by researchers across the workflows community.</p>
+    </div>
+
+    <div class="impact">
+      <div class="chart-card" data-reveal>
+        <div class="chart-card__head">
+          <h3>Publications using WfCommons</h3>
+          <p>By year and publication type, {{ first_year }}&ndash;{{ last_year }}</p>
+        </div>
+        <div class="chart-wrap"><canvas id="impactChart" role="img"
+          aria-label="Stacked bar chart of {{ usage_count }} publications using WfCommons per year from {{ first_year }} to {{ last_year }}, broken down by publication type. The complete list follows below."></canvas></div>
+        <div class="chart-legend">
+          {%- for t in site.data.venue_types -%}
+          {%- assign tn = site.data.usages | where: "type", t.name | size -%}
+          {%- if tn > 0 %}
+          <span><i style="background: {{ t.color }}"></i>{{ t.name }}</span>
+          {%- endif -%}
+          {%- endfor %}
+        </div>
+      </div>
+
+      <div class="tiles" data-reveal data-delay="1">
+        <div class="tile tile--dark"><b><span data-count="{{ journal_count }}">{{ journal_count }}</span></b><span>articles in peer-reviewed journals</span></div>
+        <div class="tile"><b><span data-count="{{ proceedings_count }}">{{ proceedings_count }}</span></b><span>conference and workshop papers</span></div>
+        <div class="tile"><b>{{ first_year }}</b><span>first published result, with more every year since</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:2.5rem">
+      {% include usage-list.html initial=5 reveal=true %}
+    </div>
+
+    <p class="count-note" style="margin-top:1.5rem">
+      Published something with WfCommons? Send the paper to
+      <a href="mailto:{{ site.data.links.email }}?subject=WfCommons%20usage%20submission">{{ site.data.links.email }}</a>
+      and we'll add it to the list.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ CITE -->
+<section class="section section--panel" id="cite">
+  <div class="shell">
+    <div class="cite">
+      <div data-reveal>
+        <p class="eyebrow">Cite WfCommons</p>
+        <h2>Using WfCommons in your research?</h2>
+        <p class="lede" style="margin-top:1rem">Please cite this paper in papers, reports, and benchmark
+          artifacts. It is also the most complete overview of the framework.</p>
+        <div class="cite__paper">
+          <b>WfCommons: A Framework for Enabling Scientific Workflow Research and Development</b>
+          <span>T. Coleman, H. Casanova, L. Pottier, M. Kaushik, E. Deelman, R. Ferreira da Silva ·
+            <em>Future Generation Computer Systems</em>, 2022</span>
+          <a class="link-arrow" href="https://doi.org/10.1016/j.future.2021.09.043" target="_blank" rel="noopener">
+            doi:10.1016/j.future.2021.09.043 {% include icon.html name="arrow-up-right" %}</a>
+        </div>
+      </div>
+
+      <div class="window" data-tabs data-reveal data-delay="1">
+        <div class="window__bar">
+          <div class="window__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="window__tabs" role="tablist" aria-label="Citation format">
+            <button class="window__tab is-active" type="button" role="tab" aria-selected="true" data-tab="bib">BibTeX</button>
+            <button class="window__tab" type="button" role="tab" aria-selected="false" data-tab="txt">Plain text</button>
+          </div>
+          <button class="copy-btn" type="button" data-copy="active">{% include icon.html name="copy" %}<span data-copy-label>Copy</span></button>
+        </div>
+        <div class="window__body">
+          <div class="window__pane is-active" data-pane="bib" role="tabpanel">
+<pre><code>@article{wfcommons,
   title   = {WfCommons: A Framework for Enabling Scientific Workflow
              Research and Development},
   author  = {Coleman, Taina and Casanova, Henri and Pottier, Loic and
-             Kaushik, Manav and Deelman, Ewa and Ferreira da Silva, Rafael},
+             Kaushik, Manav and Deelman, Ewa and
+             Ferreira da Silva, Rafael},
   journal = {Future Generation Computer Systems},
   volume  = {128},
   pages   = {16--27},
   year    = {2022},
   doi     = {10.1016/j.future.2021.09.043}
 }</code></pre>
-                <div class="cardLinks">
-                    <a class="btn" href="https://doi.org/10.1016/j.future.2021.09.043" target="_blank"
-                        rel="noreferrer">DOI</a>
-                    <button class="btn" data-copy-target="#bibtexBlock">Copy BibTeX</button>
-                </div>
-            </div>
-
-            <div class="card reveal">
-                <h3>Core publications</h3>
-                <p class="small">The papers behind each component of the ecosystem.</p>
-                <div class="divider"></div>
-                {% for pub in site.data.publications %}
-                <div class="pubItem" style="padding: 10px 0;">
-                    <div><a href="https://doi.org/{{ pub.doi }}" target="_blank" rel="noreferrer">{{ pub.title }}</a></div>
-                    <div class="pubMeta">{{ pub.authors }} — {{ pub.description }}</div>
-                </div>
-                {% endfor %}
-            </div>
+          </div>
+          <div class="window__pane" data-pane="txt" role="tabpanel">
+<pre class="wrap"><code>T. Coleman, H. Casanova, L. Pottier, M. Kaushik, E. Deelman, and R. Ferreira da Silva, "WfCommons: A Framework for Enabling Scientific Workflow Research and Development," Future Generation Computer Systems, vol. 128, pp. 16-27, 2022. DOI: 10.1016/j.future.2021.09.043</code></pre>
+          </div>
         </div>
+      </div>
     </div>
+
+    <div class="sub-head" data-reveal>
+      <h3>Core publications</h3>
+      <p>The papers behind each component of the ecosystem.</p>
+    </div>
+    <div class="grid grid--2">
+      {%- for pub in site.data.publications %}
+      <article class="ref ref--icon" data-reveal data-delay="{{ forloop.index0 | modulo: 2 }}">
+        <span class="ref__year">{% include icon.html name="doc" %}</span>
+        <div>
+          <h4 class="ref__title"><a href="https://doi.org/{{ pub.doi }}" target="_blank" rel="noopener">{{ pub.title }}</a></h4>
+          <p class="ref__authors">{{ pub.authors }}</p>
+          <p class="ref__venue">{{ pub.description }}</p>
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
 </section>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- ══════════════════════════════════════════════════════ CTA -->
+<section class="section" id="community">
+  <div class="shell">
+    <div class="cta" data-reveal>
+      <img class="cta__mark" src="/images/wfcommons-mark.png" alt="" aria-hidden="true" />
+      <h2>Have workflow executions to&nbsp;share?</h2>
+      <p class="lede">New instances refine existing recipes and make new ones possible. Send us your
+        workflow runs, or open an issue or pull request on GitHub.</p>
+      <div class="cta__actions">
+        <a class="btn btn--primary btn--lg" href="mailto:{{ site.data.links.email }}?subject=WfInstances%20contribution">{% include icon.html name="mail" %} Contribute instances</a>
+        <a class="btn btn--glass btn--lg" href="{{ site.data.links.github }}" target="_blank" rel="noopener">{% include icon.html name="github" %} View on GitHub</a>
+        <a class="btn btn--glass btn--lg" href="{{ docs }}/" target="_blank" rel="noopener">{% include icon.html name="book" %} Read the docs</a>
+      </div>
+      <p class="cta__note">
+        Questions? <a href="mailto:{{ site.data.links.email }}">{{ site.data.links.email }}</a> ·
+        Bugs and feature requests go to the
+        <a href="https://github.com/wfcommons/WfCommons/issues" target="_blank" rel="noopener">issue tracker</a>.
+      </p>
+    </div>
+  </div>
+</section>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-
-<script type="text/javascript">
-    // ---- Usage chart (light theme, validated categorical palette) ----
-    const entries = [
-        {% assign usages_sorted = site.data.usages | sort: "year" %}
-        {% for n in usages_sorted %}
-        { year: "{{ n.year }}", type: "{{ n.type }}" },
-        {% endfor %}
-    ];
-
-    const typeColors = {
-        "Journal":        "#2a78d6",
-        "Conference":     "#eb6834",
-        "Workshop":       "#1baf7a",
-        "Thesis":         "#eda100",
-        "Book Chapter":   "#1a20c6",
-        "Preprint":       "#e87ba4",
-        "Poster":         "#008300"
-    };
-
-    const years = [...new Set(entries.map(e => e.year))];
-    const datasets = Object.entries(typeColors).map(([type, color]) => ({
-        label: type,
-        backgroundColor: color,
-        borderColor: "#ffffff",
-        borderWidth: 1,
-        borderRadius: 3,
-        maxBarThickness: 36,
-        data: years.map(y => entries.filter(e => e.year === y && e.type === type).length)
-    }));
-
-    Chart.defaults.color = "#52617a";
-    Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, sans-serif";
-    Chart.defaults.font.size = 12;
-
-    new Chart(document.getElementById("usageChart"), {
-        type: "bar",
-        data: { labels: years, datasets: datasets },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: {
-                    stacked: true,
-                    grid: { display: false },
-                    border: { color: "#cbd5e1" }
-                },
-                y: {
-                    stacked: true,
-                    grid: { color: "#eef2f7" },
-                    border: { display: false },
-                    ticks: { precision: 0 }
-                }
-            },
-            plugins: {
-                legend: {
-                    position: "bottom",
-                    labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 7, boxHeight: 7, padding: 16 }
-                },
-                tooltip: {
-                    mode: "index",
-                    backgroundColor: "#0f172a",
-                    titleFont: { weight: "700" },
-                    padding: 12,
-                    cornerRadius: 10,
-                    filter: (item) => item.raw > 0
-                }
-            }
-        }
-    });
+<!-- Chart data (server-rendered) -->
+<script type="application/json" id="impactData">
+{
+  "labels": [{% for y in years %}"{{ y }}"{% unless forloop.last %}, {% endunless %}{% endfor %}],
+  "series": [
+    {%- for t in site.data.venue_types -%}
+    {%- assign of_type = site.data.usages | where: "type", t.name -%}
+    {"label": {{ t.name | jsonify }}, "color": "{{ t.color }}", "data": [
+      {%- for y in years -%}
+      {%- assign n = of_type | where: "year", y | size -%}
+      {{ n }}{% unless forloop.last %}, {% endunless %}
+      {%- endfor -%}
+    ]}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ],
+  "yTitle": "Publications",
+  "xTitle": "Year"
+}
 </script>
-
-<script>
-    // ---- Toast ----
-    const toast = document.getElementById('toast');
-    function showToast(msg) {
-        if (!toast) return;
-        toast.textContent = msg;
-        toast.style.display = "block";
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toast.style.display = "none", 2200);
-    }
-
-    // ---- Copy buttons ----
-    document.querySelectorAll('[data-copy-text], [data-copy-target]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const target = btn.dataset.copyTarget;
-            const text = target ? (document.querySelector(target)?.innerText || '') : btn.dataset.copyText;
-            try {
-                await navigator.clipboard.writeText(text);
-                showToast("Copied to clipboard.");
-            } catch (e) {
-                showToast("Couldn't copy automatically — please select and copy manually.");
-            }
-        });
-    });
-
-    // ---- Reveal on scroll ----
-    const revealEls = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('in');
-                    io.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-        revealEls.forEach(el => io.observe(el));
-    } else {
-        revealEls.forEach(el => el.classList.add('in'));
-    }
+<script src="/assets/js/flow.js?v=1" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+<script defer>
+  window.addEventListener('load', function () { window.wfcChart('impactChart', 'impactData'); });
 </script>

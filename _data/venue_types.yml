@@ -1,0 +1,17 @@
+# Publication types used in _data/usages.yml, in chart/legend order.
+# One validated categorical palette shared by the impact chart, the legend,
+# the filter chips, and the dots in the publication lists.
+- name: Journal
+  color: "#2a78d6"
+- name: Conference
+  color: "#eb6834"
+- name: Workshop
+  color: "#1baf7a"
+- name: Thesis
+  color: "#eda100"
+- name: Book Chapter
+  color: "#1a20c6"
+- name: Preprint
+  color: "#e87ba4"
+- name: Poster
+  color: "#008300"

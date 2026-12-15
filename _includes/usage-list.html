@@ -1,0 +1,49 @@
+{%- comment -%}
+  Searchable, filterable list of _data/usages.yml.
+  Params: initial (rows shown before "Show all"; 0 shows everything)
+{%- endcomment -%}
+{%- assign usage_count = site.data.usages | size -%}
+{%- assign initial = include.initial | default: 5 -%}
+<div data-filterable{% if initial > 0 %} data-expand data-expand-initial="{{ initial }}"{% endif %}{% if include.reveal %} data-reveal{% endif %}>
+  <div class="toolbar">
+    <label class="search">
+      {% include icon.html name="search" %}
+      <input type="search" data-filter-search placeholder="Search titles and authors…" aria-label="Search publications using WfCommons" />
+    </label>
+    <div class="chips" role="group" aria-label="Filter by publication type">
+      <button class="chip is-active" type="button" data-filter-chip="">All <b>{{ usage_count }}</b></button>
+      {%- for t in site.data.venue_types -%}
+      {%- assign tn = site.data.usages | where: "type", t.name | size -%}
+      {%- if tn > 0 %}
+      <button class="chip" type="button" data-filter-chip="{{ t.name | slugify }}">{{ t.name }} <b>{{ tn }}</b></button>
+      {%- endif -%}
+      {%- endfor %}
+    </div>
+  </div>
+  <p class="count-note" style="margin-bottom:1rem"><span data-filter-count>{{ usage_count }}</span> results</p>
+
+  <div class="ref-list">
+    {%- assign sorted = site.data.usages | sort: "year" | reverse -%}
+    {%- for n in sorted -%}
+    {%- assign vt = site.data.venue_types | where: "name", n.type | first %}
+    <article class="ref" data-item{% if initial > 0 %} data-expand-item{% endif %}
+             data-tags="|{{ n.type | slugify }}|{{ n.year }}|"
+             data-search="{{ n.title | escape }} {{ n.authors | escape }} {{ n.book | escape }} {{ n.year }} {{ n.type | escape }}">
+      <div class="ref__year">{{ n.year }}<span><i style="--c: {{ vt.color | default: '#8b93a3' }}"></i>{{ n.type }}</span></div>
+      <div>
+        <h4 class="ref__title"><a href="{{ n.link }}" target="_blank" rel="noopener">{{ n.title }}</a></h4>
+        <p class="ref__authors">{{ n.authors }}</p>
+        {%- if n.book %}
+        <p class="ref__venue">{{ n.book }}</p>
+        {%- endif %}
+      </div>
+    </article>
+    {%- endfor %}
+  </div>
+  <p class="empty-state" data-filter-empty hidden>Nothing matches those filters.</p>
+  {%- if initial > 0 %}
+  <button class="btn btn--ghost expand-btn" type="button" data-expand-toggle
+          data-label-more="Show all {{ usage_count }} results"
+          data-label-less="Show fewer">Show all {{ usage_count }} results</button>
+  {%- endif %}
+</div>

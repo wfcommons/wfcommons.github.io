@@ -1,0 +1,6 @@
+# External destinations used across the page. Kept in _data (not _config.yml)
+# so `jekyll serve` picks up changes without a restart.
+docs: "https://docs.wfcommons.org/en/latest"
+github: "https://github.com/wfcommons/WfCommons"
+browser: "https://wfinstances.ics.hawaii.edu/"
+email: support@wfcommons.org

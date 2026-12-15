@@ -1,49 +1,62 @@
-
-<title>{% if page.title %} {{ page.title }} - {% endif %}{{ site.title }}</title>
-
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="WfCommons is an open-source ecosystem of workflow traces, generators, and benchmarks for HPC, AI, and agentic scientific workflows." />
-<meta name="theme-color" content="#f8fafc" />
-<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#0a0e17" />
 
-<!-- Open Graph -->
-<meta property="og:title" content="WfCommons — Workflow Datasets & Benchmarks for HPC, AI, and Agentic Workflows" />
-<meta property="og:description" content="Open workflow instances, synthetic generators, and benchmark specs to accelerate research in workflow systems, scheduling, and AI-driven orchestration." />
+{%- assign page_desc = page.description | default: page.lede | default: site.description -%}
+{%- capture page_title -%}{% if page.title %}{{ page.title }} · {{ site.title }}{% else %}{{ site.title }} · {{ site.tagline }}{% endif %}{%- endcapture -%}
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ page_desc | strip_html | strip_newlines | strip }}" />
+<meta name="keywords" content="WfCommons, WfInstances, WfFormat, WfChef, WfGen, WfBench, scientific workflows, workflow traces, workflow benchmarks, synthetic workflows, HPC, AI workflows, agentic workflows, simulation" />
+<meta name="author" content="WfCommons Team" />
+<link rel="canonical" href="{{ page.url | absolute_url }}" />
+
+<!-- Open Graph / Twitter -->
+<meta property="og:site_name" content="{{ site.title }}" />
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://wfcommons.org/" />
-<meta property="og:image" content="https://wfcommons.org/images/wfcommons-horizontal.png" />
+<meta property="og:title" content="{{ page_title }}" />
+<meta property="og:description" content="{{ page_desc | strip_html | strip_newlines | strip }}" />
+<meta property="og:url" content="{{ page.url | absolute_url }}" />
+<meta property="og:image" content="{{ '/images/wfcommons-horizontal.png' | absolute_url }}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{ page_title }}" />
+<meta name="twitter:description" content="{{ page_desc | strip_html | strip_newlines | strip }}" />
+<meta name="twitter:image" content="{{ '/images/wfcommons-horizontal.png' | absolute_url }}" />
 
-<!-- Favicon -->
-<link rel="icon" href="/favicon.ico" type="image/x-icon" />
-<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
-<link rel="apple-touch-icon" href="/favicon.ico" type="image/x-icon" />
-
-<!-- Fonts + styles -->
+<!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/assets/css/style.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" />
+
+<!-- Enables scroll-reveal only when JS is available (see .js-reveal in wfcommons.css) -->
+<script>document.documentElement.classList.add('js-reveal');</script>
+
+<!-- Styles -->
+<link rel="stylesheet" href="/assets/css/wfcommons.css?v=1" />
+
+<!-- Icons -->
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/images/wfcommons-mark.png" />
+
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "WfCommons",
+  "description": {{ site.description | strip_newlines | strip | jsonify }},
+  "url": "{{ site.url }}",
+  "codeRepository": "{{ site.data.links.github }}",
+  "programmingLanguage": "Python",
+  "license": "https://www.gnu.org/licenses/lgpl-3.0.html",
+  "author": { "@type": "Organization", "name": "The WfCommons Team" }
+}
+</script>
 
 <!-- Global site tag (gtag.js) - Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-H9XWFPSWBD"></script>
 <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'G-H9XWFPSWBD');
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-H9XWFPSWBD');
 </script>
-
-<!-- Schema.org -->
-  <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"SoftwareApplication",
-    "name":"WfCommons",
-    "applicationCategory":"DeveloperApplication",
-    "operatingSystem":"Cross-platform",
-    "url":"https://wfcommons.org/",
-    "description":"Open-source ecosystem of scientific workflow instances, synthetic generators, and benchmark specifications to accelerate research in workflow systems, scheduling, and AI-driven orchestration."
-  }
-  </script>
