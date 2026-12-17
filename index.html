@@ -27,9 +27,10 @@ permalink: /
   <div class="shell">
     <div class="hero__inner">
       <div class="hero__copy" data-reveal>
-        <a class="hero-badge" href="{{ site.data.links.browser }}" target="_blank" rel="noopener">
-          <span class="hero-badge__tag">Try it</span>
-          <span>Search all {{ num_traces }} instances in the WfInstances Browser</span>
+        <!-- Filled in from the GitHub releases API by site.js; the markup is the no-JS fallback -->
+        <a class="hero-badge" id="releaseBadge" href="{{ site.data.links.github }}/releases/latest" target="_blank" rel="noopener">
+          <span class="hero-badge__tag" data-release-tag>Latest release</span>
+          <span data-release-text>See what's new in WfCommons</span>
           {% include icon.html name="arrow-right" %}
         </a>
 

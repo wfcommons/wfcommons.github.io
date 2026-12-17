@@ -38,6 +38,43 @@
   window.addEventListener('resize', onScroll);
   onScroll();
 
+  /* ------------------------------------------------ Latest release badge
+     Fetches the latest WfCommons release from GitHub and shows its version
+     and date in the hero badge. The result is cached in localStorage for an
+     hour (the unauthenticated API allows 60 requests/hour per IP). On any
+     failure the static fallback markup stays as is. */
+  var releaseBadge = $('#releaseBadge');
+  if (releaseBadge && window.fetch) {
+    var RELEASE_API = 'https://api.github.com/repos/wfcommons/WfCommons/releases/latest';
+    var RELEASE_KEY = 'wfc-latest-release';
+    var RELEASE_TTL = 60 * 60 * 1000;
+
+    var showRelease = function (r) {
+      if (!r || !r.tag) return;
+      var date = new Date(r.date);
+      var when = isNaN(date) ? '' : date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      $('[data-release-tag]', releaseBadge).textContent = r.tag;
+      $('[data-release-text]', releaseBadge).textContent =
+        (when ? 'Released ' + when + ' · ' : '') + "See what's new";
+      if (r.url) releaseBadge.href = r.url;
+    };
+
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(RELEASE_KEY)); } catch (e) { /* storage unavailable */ }
+    if (cached) showRelease(cached);
+
+    if (!cached || Date.now() - cached.fetched > RELEASE_TTL) {
+      fetch(RELEASE_API, { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+        .then(function (d) {
+          var r = { tag: d.tag_name, date: d.published_at, url: d.html_url, fetched: Date.now() };
+          showRelease(r);
+          try { localStorage.setItem(RELEASE_KEY, JSON.stringify(r)); } catch (e) { /* ignore */ }
+        })
+        .catch(function () { /* keep fallback or cached value */ });
+    }
+  }
+
   /* ------------------------------------------------------------ Mobile nav */
   var toggle = $('#navToggle');
   var nav = $('#siteNav');
