@@ -5,6 +5,20 @@
   year: 2027
   link: https://doi.org/10.1016/j.future.2026.108919
 
+- title: "A Dynamic Dependency-Graph Framework for Multi-Agent Task Orchestration: Formal Modeling and Adaptive Scheduling Algorithms"
+  authors: H. Guo
+  type: Journal
+  book: Transactions on Computing Science
+  year: 2026
+  link: https://doi.org/10.63808/tcs.v2i2.608
+
+- title: "Adaptive Inference Budgeting for Constraint-Verified LLM-Based Cluster Recovery"
+  authors: E. Baker, A. Ramirez, G. Harrison, R. Wilson 
+  type: Journal
+  book: Algorithms and Intelligence
+  year: 2026
+  link: https://doi.org/10.66238/alg.intell.v2i3.70
+
 - title: "ACMR and ACMR-Soft: Contention Aware QPSO Scheduling for Heterogeneous Multiprocessor Systems"
   authors: D. Avhankar, S. Paul, P. Mudella
   type: Preprint
