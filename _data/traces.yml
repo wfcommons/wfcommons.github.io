@@ -13,8 +13,8 @@
 
 - name: Snakemake Execution Instances
   website: https://github.com/wfcommons/WfInstances/tree/main/snakemake
-  applications: 3
-  traces: 34
+  applications: 4
+  traces: 84
 
 - name: Makeflow Execution Instances
   website: https://github.com/wfcommons/WfInstances/tree/main/makeflow
